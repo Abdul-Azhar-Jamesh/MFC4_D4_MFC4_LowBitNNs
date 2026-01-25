@@ -176,8 +176,6 @@ Acknowledgements
 
 ---
 
----
-
 # 📌 Project Administration & Progress
 
 ## 👥 Team Members
