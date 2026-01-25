@@ -8,16 +8,6 @@ Project repository for Low-Bit Neural Networks (LowBitNNs) — implementations, 
 
 > Short: research and experiments on training and evaluating neural networks using low-bit (quantized) weights/activations and techniques to preserve accuracy while reducing model size and compute.
 
-# Extremely-low-bit-neural-networks
-Implementation of extremely low-bit neural networks using ADMM-based quantization for efficient deep learning.
-
-
-# D4_MFC4_LowBitNNs
-
-Project repository for Low-Bit Neural Networks (LowBitNNs) — implementations, training scripts, and experiments for quantized/low-precision neural networks used in the D4 / MFC4 project.
-
-> Short: research and experiments on training and evaluating neural networks using low-bit (quantized) weights/activations and techniques to preserve accuracy while reducing model size and compute.
-
 Table of contents
 - [Features](#features)
 - [Repository structure](#repository-structure)
