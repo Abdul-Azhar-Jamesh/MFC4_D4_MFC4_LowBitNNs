@@ -191,13 +191,19 @@ Acknowledgements
 
 ## 📚 Base / Reference Papers
 
+## 📚 Base / Reference Papers
+
 This project is based on the following key research works:
 
-1. **Extremely Low Bit Neural Network: Squeeze the Last Bit Out with ADMM** — Cong Leng et al. (AAAI 2018) *(Main Base Paper)*  
-2. **Ternary Weight Networks (TWN)** — Li et al.  
-3. **XNOR-Net: ImageNet Classification Using Binary Convolutional Neural Networks** — Rastegari et al.  
-4. **BinaryConnect and Binary Weight Networks** — Courbariaux et al.  
-5. Recent works on **1.58-bit and sub-2-bit neural networks and LLM quantization**
+1. **[Extremely Low Bit Neural Network: Squeeze the Last Bit Out with ADMM](https://arxiv.org/abs/1808.04752)** — Cong Leng et al., AAAI 2018 (**Main Base Paper**)
+
+2. **[Ternary Weight Networks (TWN)](https://arxiv.org/abs/1605.04711)** — Li et al.
+
+3. **[XNOR-Net: ImageNet Classification Using Binary Convolutional Neural Networks](https://arxiv.org/abs/1603.05279)** — Rastegari et al.
+
+4. **[BinaryConnect: Training Deep Neural Networks with Binary Weights during Propagations](https://arxiv.org/abs/1511.00363)** — Courbariaux et al.
+
+5. **[Recent works on 1.58-bit and sub-2-bit neural networks and LLM quantization](https://arxiv.org/search/?query=1.58+bit+neural+network&searchtype=all)**  
 
 ---
 
