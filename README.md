@@ -11,6 +11,7 @@ Implementation of extremely low-bit neural networks using ADMM-based quantizatio
 - [Motivation](#motivation)
 - [Methodology](#methodology)
   - [Mathematical Technique Used: ADMM](#mathematical-technique-used-admm)
+  - [Mathematical Technique Used: PINV-based Optimization](#mathematical-technique-used-pinv-based-optimization)
   - [ADMM Update Rules](#admm-update-rules)
 - [Repository structure](#repository-structure)
 - [Results](#results)
@@ -74,13 +75,16 @@ where λ is the dual variable and ρ is the penalty parameter.
 
 ---
 
-### ADMM Update Rules
+## ADMM Update Rules
 
 The optimization is performed by alternating between the following steps:
 
 #### W-step (continuous update)
 
-W^{k+1} = argmin_W f(W) + (ρ/2) * ||W - G^k + λ^k||²
+$$
+W^{k+1} = \arg\min_W f(W) + \frac{\rho}{2} \|W - G^k + \lambda^k\|^2
+$$
+
 
 This step updates the continuous weights and is solved approximately using  
 stochastic gradient descent with an extragradient scheme.
@@ -89,7 +93,9 @@ stochastic gradient descent with an extragradient scheme.
 
 #### G-step (discrete projection)
 
-G^{k+1} = Projection_C(W^{k+1} + λ^k)
+$$
+G^{k+1} = \text{Projection}_C\left(W^{k+1} + \lambda^k\right)
+$$
 
 where Projection_C(.) denotes projection onto the discrete set C.  
 This is implemented via ternary or k-bit quantization.
@@ -98,12 +104,98 @@ This is implemented via ternary or k-bit quantization.
 
 #### Dual update
 
-λ^{k+1} = λ^k + W^{k+1} - G^{k+1}
+$$
+\lambda^{k+1} = \lambda^k + W^{k+1} - G^{k+1}
+$$
 
 This step updates the dual variable to enforce consistency between the continuous and discrete weights.
 
 ---
 
+### Mathematical Technique Used: PINV-based Optimization
+
+#### 1. Problem Formulation
+
+The goal is to train a classifier with compressed discrete weights using a closed-form optimization method.  
+Instead of iterative gradient descent, training is formulated as a constrained least-squares problem:
+
+Minimize:
+
+|| H W₀ − Y ||²
+
+
+subject to:
+
+W ∈ {−α, 0, +α}
+
+where:
+
+- H = hidden feature matrix
+- Y = target label matrix
+- W₀ = output weights
+
+This transforms neural training into linear algebra followed by discrete projection.
+
+---
+
+### 2. Random Feature Mapping
+
+Inputs are projected into a high-dimensional nonlinear feature space using a fixed random hidden layer:
+
+H = tanh(X*W_r + b)
+
+where:
+
+- X = input dataset **X ∈ ℝ^(N × d)**
+- W_r = random weight matrix **W_r ∈ ℝ^(d × h)**
+    - h = hidden neurons
+- b = bias vector **b ∈ ℝ^(h)**
+- tanh = nonlinear activation ->(-1,1)
+
+The hidden layer is not trained. It acts as a random feature generator that increases class separability.
+
+---
+
+### 3. Closed-Form PINV Optimization
+
+The output weights are computed using the pseudoinverse:
+
+W* = H⁺ Y
+
+This solves the least-squares problem .
+
+---
+
+### 4. Discrete Ternary Projection
+
+To compress the model, continuous weights are projected onto a ternary set:
+
+W_q ∈ {−α, 0, +α}
+
+Scaling factor:
+
+α = 1.5 × mean(|W*|)
+   -1.5-scaling factor
+
+Projection rule:
+
+- if W* > α/2 → +α   
+- if W* < −α/2 → −α
+- otherwise → 0
+
+This reduces weight precision to ≈ 1.58 bits while preserving classification structure.
+
+---
+
+### 5. Inference
+
+Prediction uses :
+
+Y_pred = tanh(X W_in + b) W_q
+
+Final class labels are obtained via argmax over output predicted.
+
+---
 
 
 ## Repository structure
@@ -128,6 +220,7 @@ This step updates the dual variable to enforce consistency between the continuou
 | CNN (FP) | MNIST | 32/32 | 99.10%  | 1.61 MB |84.98 sec|
 | MLP (quant) | MNIST | 4/4 | 93.82% | 0.0254 MB |66.93 sec|
 | CNN (FP) | Cifar-10 | 32/32| 81.74% | 9.44 MB |397 sec|
+| PINV | MNIST | 1.58| 95.30% | 0.015 MB |638.64 sec|
 
 
 ## 📚 Base / Reference Papers
