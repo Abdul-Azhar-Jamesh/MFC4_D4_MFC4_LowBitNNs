@@ -201,26 +201,30 @@ Final class labels are obtained via argmax over output predicted.
 ## Repository structure
 
 ```
-├── 00_base_papers/         # Base and reference research papers
-├── 01_docs/               # Project ppt
-├── 02_PyTorch/FP32/       # Floating Points PyTorch implementations
-├── admm_mnist.py          # MNIST Ternary ADMM training script
-├── experiments/           # saved experiment logs & results
-├── pinv_MNIST.ipynb       # PINV MNIST
-├── requirements.txt       # Python dependencies
-└── README.md              # this file
+├── 00_base_papers/          # Base and reference research papers
+├── 01_docs/                 # Project ppt
+├── 02_PyTorch/FP32/         # Floating Points PyTorch implementations
+├── admm_mnist.py            # MNIST Ternary ADMM training script
+├── experiments/             # saved experiment logs & results
+├── pinv_MNIST.ipynb         # PINV MNIST
+├── admm_cnn.ipynb           # Cifar-10 Ternary ADMM training script from scratch
+├──admm_cnn_pretrained.ipynb # Cifar-10 Ternary ADMM training script suing pretrained weights from FP32 CNN model 
+├── requirements.txt         # Python dependencies
+└── README.md                # this file
 ```
 
 
 ## Results 
 
-| Model | Dataset | Bits (W/A) | Top-1 Acc | Size | Time |
-|-------|---------|------------:|----------:|-----:|-----:|
-| MLP (FP) | MNIST | 32/32 | 98.63% | 0.41 MB |32.53 sec|
-| CNN (FP) | MNIST | 32/32 | 99.10%  | 1.61 MB |84.98 sec|
-| MLP (quant) | MNIST | 4/4 | 93.82% | 0.0254 MB |66.93 sec|
-| CNN (FP) | Cifar-10 | 32/32| 81.74% | 9.44 MB |397 sec|
-| PINV | MNIST | 1.58| 95.30% | 0.015 MB |638.64 sec|
+| Model                  | Dataset  | Bits (W/A) | Top-1 Acc |      Size |             Time |
+| ---------------------- | -------- | ---------: | --------: | --------: | ---------------: |
+| MLP (FP)               | MNIST    |      32/32 |    98.63% |   0.41 MB |        32.53 sec |
+| CNN (FP)               | MNIST    |      32/32 |    99.10% |   1.61 MB |        84.98 sec |
+| MLP (ADMM)             | MNIST    |       2/32 |    93.82% | 0.0254 MB |        66.93 sec |
+| CNN (FP)               | Cifar-10 |      32/32 |    81.74% |   9.44 MB |          397 sec |
+| PINV                   | MNIST    |       1.58 |    95.30% |  0.015 MB |       638.64 sec |
+| CNN (ADMM, scratch)    | Cifar-10 |       2/32 |    75.75% |   1.18 MB |          461 sec |
+| CNN (ADMM, pretrained) | Cifar-10 |       2/32 |    80.54% |   1.18 MB |          468 sec |
 
 
 ## 📚 Base / Reference Papers
