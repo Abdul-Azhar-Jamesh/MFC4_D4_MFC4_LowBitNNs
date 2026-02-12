@@ -219,13 +219,12 @@ Final class labels are obtained via argmax over output predicted.
 | Model                  | Dataset  | Bits (W/A) | Top-1 Acc |      Size |             Time |
 | ---------------------- | -------- | ---------: | --------: | --------: | ---------------: |
 | MLP (FP)               | MNIST    |      32/32 |    98.63% |   0.41 MB |        32.53 sec |
-| CNN (FP)               | MNIST    |      32/32 |    99.10% |   1.61 MB |        84.98 sec |
 | MLP (ADMM)             | MNIST    |       2/32 |    93.82% | 0.0254 MB |        66.93 sec |
+| CNN (FP)               | MNIST    |      32/32 |    99.10% |   1.61 MB |        84.98 sec |
 | CNN (FP)               | Cifar-10 |      32/32 |    81.74% |   9.44 MB |          397 sec |
-| PINV                   | MNIST    |       1.58 |    95.30% |  0.015 MB |       638.64 sec |
 | CNN (ADMM, scratch)    | Cifar-10 |       2/32 |    75.75% |   1.18 MB |          461 sec |
 | CNN (ADMM, pretrained) | Cifar-10 |       2/32 |    80.54% |   1.18 MB |          468 sec |
-
+| PINV                   | MNIST    |       1.58 |    95.30% |  0.015 MB |       638.64 sec |
 
 ## 📚 Base / Reference Papers
 
