@@ -225,6 +225,9 @@ Final class labels are obtained via argmax over output predicted.
 | CNN (ADMM, pretrained) | Cifar-10 |       2/32 |    80.54% |   1.18 MB |          468 sec |
 | PINV                   | MNIST    |       1.58 |    95.30% |  0.015 MB |       638.64 sec |
 
+Convolutional Neural Network: 3 Convolutional Layers + 2 Fully Connected layers
+Multi-Layer Perceptron : 2 Fully Connected Layers
+
 ## 📚 Base / Reference Papers
 
 This project is based on the following key research works:
