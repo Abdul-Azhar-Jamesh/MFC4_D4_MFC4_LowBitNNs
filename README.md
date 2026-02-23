@@ -212,18 +212,17 @@ Final class labels are obtained via argmax over output predicted.
 └── README.md                # this file
 ```
 
+## Quantization Comparison Results
 
-## Results 
-
-| Model                  | Dataset  | Bits (W/A) | Top-1 Acc |      Size |             Time |
-| ---------------------- | -------- | ---------: | --------: | --------: | ---------------: |
-| MLP (FP)               | MNIST    |      32/32 |    98.63% |   0.41 MB |        32.53 sec |
-| MLP (ADMM)             | MNIST    |       2/32 |    93.82% | 0.0254 MB |        66.93 sec |
-| CNN (FP)               | MNIST    |      32/32 |    99.10% |   1.61 MB |        84.98 sec |
-| CNN (FP)               | Cifar-10 |      32/32 |    81.74% |   9.44 MB |          397 sec |
-| CNN (ADMM, scratch)    | Cifar-10 |       2/32 |    75.75% |   1.18 MB |          461 sec |
-| CNN (ADMM, pretrained) | Cifar-10 |       2/32 |    80.54% |   1.18 MB |          468 sec |
-| PINV                   | MNIST    |       1.58 |    95.30% |  0.015 MB |       638.64 sec |
+| Model | Data | Init | W (bits) | A (bits) | Quant | Opt | Size (bits) | Acc (%) | Time (s) | Hardware |
+|-------|------|------|----------|----------|--------|------|-------------|---------|----------|----|
+| MLP | MNIST | Scratch | 32 | 32 | Floating-point | SGD | 3,440,640 | 98.63 | 32.53 | GPU |
+| MLP | MNIST | Scratch | 1 (Binary) | 32 | Binary | ADMM | 212,992 | 93.82 | 66.93 | GPU |
+| CNN | MNIST | Scratch | 32 | 32 | Floating-point | SGD | 13,508,608 | 99.10 | 84.98 | GPU |
+| CNN | CIFAR-10 | Scratch | 32 | 32 | Floating-point | SGD | 79,204,352 | 81.74 | 397 | GPU |
+| CNN | CIFAR-10 | Scratch | 1 (Binary) | 32 | Binary | ADMM | 9,899,008 | 75.75 | 461 | GPU |
+| CNN | CIFAR-10 | Pretrained | 1 (Binary) | 32 | Binary | ADMM | 9,899,008 | 80.54 | 468 | GPU |
+| PINV | MNIST | - | 1.58 (Ternary) | 32 | Ternary | PINV | 125,824 | 95.30 | 638.64 | CPU/GPU |
 
 Convolutional Neural Network: 3 Convolutional Layers + 2 Fully Connected layers
 
