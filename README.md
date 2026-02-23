@@ -226,6 +226,7 @@ Final class labels are obtained via argmax over output predicted.
 | PINV                   | MNIST    |       1.58 |    95.30% |  0.015 MB |       638.64 sec |
 
 Convolutional Neural Network: 3 Convolutional Layers + 2 Fully Connected layers
+
 Multi-Layer Perceptron : 2 Fully Connected Layers
 
 ## 📚 Base / Reference Papers
