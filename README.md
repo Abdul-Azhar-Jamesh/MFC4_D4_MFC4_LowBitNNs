@@ -216,7 +216,7 @@ Final class labels are obtained via argmax over output predicted.
 | Dataset  | Python (FP) | Python (Quantized) | MATLAB (FP) | MATLAB (Quantized) |
 |----------|------------|-------------------|--------------|--------------------|
 | MNIST    | ✅         | ✅                | ✅           | ✅                |
-| CIFAR-10 | ✅         | ✅                | ❌           | ❌                |
+| CIFAR-10 | ✅         | ✅                | ✅          |  ✅                |
 
 
 ## Quantization Comparison Results
