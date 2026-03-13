@@ -95,7 +95,10 @@ This is **NP-hard** if solved directly. Thus, we enter **ADMM**.
 
 There are two main approaches to quantizing a neural network:
 
-<center> <img src="assets/qat_ptq_diagram.png" width="500" alt="QAT vs PTQ Diagram" /> </center>
+<p align="center">
+  <img src="assets/qat_ptq_diagram.png" alt="QAT vs PTQ Diagram" />
+</p>
+
 
 ### QAT vs PTQ Comparison
 
@@ -156,7 +159,9 @@ ADMM (Alternating Direction Method of Multipliers) converts one impossible probl
 
 The projection step uses $W \approx \alpha \cdot Q$ where $Q \in \{-1, 0, +1\}$ and $\alpha$ is a **learned scaling factor**.
 
-![Scaling Factor Visualization](assets/scaling_factor.png)
+<p align="center">
+  <img src="scaling_factor.png" alt="Scaling Factor Visualization" />
+</p>
 
 Without the scaling factor (a), the constrained space is just a few fixed discrete points. With the scaling factor (b), it expands to **rays through the origin** — giving ADMM far more flexibility during optimization without losing the discrete structure.
 
