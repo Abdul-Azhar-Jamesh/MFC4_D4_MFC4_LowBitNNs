@@ -18,10 +18,6 @@ Complete layer-by-layer breakdown, data flow, and dimension analysis for every m
 | 8 | [CIFAR_10_quantization.mlx](#8-cnn--cifar-10-matlab) | CIFAR-10 | MATLAB | 5-layer CNN | FP32 + INT8 PTQ |
 | 9 | [Raspberry Pi Deployment](#9-raspberry-pi-deployment-pipeline) | MNIST | MATLAB Coder → C++ | INT8 | Integer-only inference |
 
----
-
-
----
 
 ## PART A — PyTorch Implementations
 
@@ -39,56 +35,27 @@ Complete layer-by-layer breakdown, data flow, and dimension analysis for every m
 
 ```mermaid
 flowchart TD
-    A["Input
-    1 × 28 × 28 — grayscale"]
+    A["Input — 1×28×28"]
+    B["Conv1 — 32 filters · →32×28×28"]
+    C["ReLU + MaxPool → 32×14×14"]
+    D["Conv2 — 64 filters · →64×14×14"]
+    E["ReLU + MaxPool → 64×7×7"]
+    F["Flatten → 3,136"]
+    G["FC1 — 3136→128 · ReLU"]
+    H["FC2 — 128→10"]
+    I["Output — argmax → class"]
 
-    B["Conv2d — 1 → 32 filters, 3×3, pad=1
-    288 weights + 32 biases = 320 params
-    Output: 32 × 28 × 28"]
-
-    C["ReLU
-    zero out negatives — shape unchanged"]
-
-    D["MaxPool2d 2×2
-    Output: 32 × 14 × 14"]
-
-    E["Conv2d — 32 → 64 filters, 3×3, pad=1
-    18,432 weights + 64 biases = 18,496 params
-    Output: 64 × 14 × 14"]
-
-    F["ReLU — shape unchanged"]
-
-    G["MaxPool2d 2×2
-    Output: 64 × 7 × 7"]
-
-    H["Flatten
-    64 × 7 × 7 = 3,136 values — 3D to 1D vector"]
-
-    I["Linear — 3,136 → 128
-    401,408 weights + 128 biases = 401,536 params"]
-
-    J["ReLU — shape unchanged"]
-
-    K["Linear — 128 → 10
-    1,280 weights + 10 biases = 1,290 params"]
-
-    L["Output — 10 class scores
-    argmax → predicted digit 0–9"]
-
-    A --> B --> C --> D --> E --> F --> G --> H --> I --> J --> K --> L
+    A-->B-->C-->D-->E-->F-->G-->H-->I
 
     style A fill:#D3D1C7,stroke:#5F5E5A,color:#2C2C2A
     style B fill:#CECBF6,stroke:#534AB7,color:#26215C
-    style C fill:#CECBF6,stroke:#534AB7,color:#26215C
-    style D fill:#9FE1CB,stroke:#0F6E56,color:#04342C
-    style E fill:#CECBF6,stroke:#534AB7,color:#26215C
-    style F fill:#CECBF6,stroke:#534AB7,color:#26215C
-    style G fill:#9FE1CB,stroke:#0F6E56,color:#04342C
-    style H fill:#D3D1C7,stroke:#5F5E5A,color:#2C2C2A
-    style I fill:#F5C4B3,stroke:#993C1D,color:#4A1B0C
-    style J fill:#F5C4B3,stroke:#993C1D,color:#4A1B0C
-    style K fill:#FAC775,stroke:#854F0B,color:#412402
-    style L fill:#C0DD97,stroke:#3B6D11,color:#173404
+    style C fill:#9FE1CB,stroke:#0F6E56,color:#04342C
+    style D fill:#CECBF6,stroke:#534AB7,color:#26215C
+    style E fill:#9FE1CB,stroke:#0F6E56,color:#04342C
+    style F fill:#D3D1C7,stroke:#5F5E5A,color:#2C2C2A
+    style G fill:#F5C4B3,stroke:#993C1D,color:#4A1B0C
+    style H fill:#FAC775,stroke:#854F0B,color:#412402
+    style I fill:#C0DD97,stroke:#3B6D11,color:#173404
 ```
 
 ---
@@ -151,36 +118,16 @@ FC1 connects every one of the 3,136 inputs to every one of 128 neurons: `3,136 �
 
 ```mermaid
 flowchart TD
-    A["Initialize
-    W ← pretrained FP32 weights
-    G ← copy of W  |  λ ← zeros"]
+    A["Init — W←FP32, G←W, λ←0"]
+    B["W-step — CE + ρ‖W−G+λ‖² → Adam"]
+    C["G-step — V=W+λ, α=VᵀQ/QᵀQ, G=αQ"]
+    D["λ-step — λ = λ + W − G"]
+    E{"Converged?"}
+    F["Done — int8 Q + α · 422 KB"]
 
-    B["W-step — Proximal Gradient
-    loss = CrossEntropy + ρ/2 × ‖W − G + λ‖²
-    Gradient: ∇f(W) + ρ(W − G + λ)
-    Update W via Adam — extragradient method"]
-
-    C["G-step — Ternary Projection
-    V = W + λ
-    Initialize Q = sign(V)
-    Iterate 5×: α = (VᵀQ)/(QᵀQ)
-    Q = Π{−1,0,+1}(V/α)
-    G = α × Q"]
-
-    D["λ-step — Dual Update
-    λ = λ + (W − G)
-    Accumulates residual — forces W toward G over time"]
-
-    E{"‖W − G‖ small enough?
-    Evaluated each epoch"}
-
-    F["Extract final ternary weights
-    Store int8 Q + float32 α per layer
-    Final model ≈ 422 KB"]
-
-    A --> B --> C --> D --> E
-    E -- No --> B
-    E -- Yes --> F
+    A-->B-->C-->D-->E
+    E--No-->B
+    E--Yes-->F
 
     style A fill:#D3D1C7,stroke:#5F5E5A,color:#2C2C2A
     style B fill:#B5D4F4,stroke:#185FA5,color:#042C53
@@ -218,32 +165,18 @@ flowchart TD
 
 ```mermaid
 flowchart LR
-    A["Input
-    1 × 28 × 28"]
-    B["Conv1
-    W = α₁ × Q₁
-    ternary weights"]
-    C["ReLU → MaxPool
-    32 × 14 × 14"]
-    D["Conv2
-    W = α₂ × Q₂
-    ternary weights"]
-    E["ReLU → MaxPool
-    64 × 7 × 7"]
-    F["Flatten
-    3,136 values"]
-    G["FC1
-    W = α₃ × Q₃
-    ternary weights"]
-    H["ReLU
-    128 values"]
-    I["FC2
-    W = α₄ × Q₄
-    ternary weights"]
-    J["Output
-    10 scores"]
+    A["Input 1×28×28"]
+    B["Conv1 αQ"]
+    C["ReLU+Pool"]
+    D["Conv2 αQ"]
+    E["ReLU+Pool"]
+    F["Flatten 3136"]
+    G["FC1 αQ"]
+    H["ReLU"]
+    I["FC2 αQ"]
+    J["Output 10"]
 
-    A --> B --> C --> D --> E --> F --> G --> H --> I --> J
+    A-->B-->C-->D-->E-->F-->G-->H-->I-->J
 
     style A fill:#D3D1C7,stroke:#5F5E5A,color:#2C2C2A
     style B fill:#CECBF6,stroke:#534AB7,color:#26215C
@@ -287,45 +220,20 @@ Each weight stored as `int8` (1 byte) instead of `float32` (4 bytes), plus one `
 
 ```mermaid
 flowchart TD
-    A["Input
-    3 × 32 × 32 — RGB image"]
+    A["Input — 3×32×32"]
+    B["Conv1 — 64 filters · →64×32×32"]
+    C["ReLU + MaxPool → 64×16×16"]
+    D["Conv2 — 128 filters · →128×16×16"]
+    E["ReLU + MaxPool → 128×8×8"]
+    F["Conv3 — 256 filters · →256×8×8"]
+    G["ReLU + MaxPool → 256×4×4"]
+    H["Flatten → 4,096"]
+    I["FC1 — 4096→512 · ReLU"]
+    J["Dropout 0.5"]
+    K["FC2 — 512→10"]
+    L["Output — 10 scores"]
 
-    B["Conv2d — 3 → 64 filters, 3×3, pad=1
-    1,728 weights + 64 biases = 1,792 params
-    Output: 64 × 32 × 32"]
-
-    C["ReLU → MaxPool2d 2×2
-    Output: 64 × 16 × 16"]
-
-    D["Conv2d — 64 → 128 filters, 3×3, pad=1
-    73,728 weights + 128 biases = 73,856 params
-    Output: 128 × 16 × 16"]
-
-    E["ReLU → MaxPool2d 2×2
-    Output: 128 × 8 × 8"]
-
-    F["Conv2d — 128 → 256 filters, 3×3, pad=1
-    294,912 weights + 256 biases = 295,168 params
-    Output: 256 × 8 × 8"]
-
-    G["ReLU → MaxPool2d 2×2
-    Output: 256 × 4 × 4"]
-
-    H["Flatten
-    256 × 4 × 4 = 4,096 values"]
-
-    I["Linear — 4,096 → 512
-    2,097,152 weights + 512 biases = 2,097,664 params"]
-
-    J["ReLU → Dropout 0.5
-    randomly zeros 50% during training"]
-
-    K["Linear — 512 → 10
-    5,120 weights + 10 biases = 5,130 params"]
-
-    L["Output — 10 class scores"]
-
-    A --> B --> C --> D --> E --> F --> G --> H --> I --> J --> K --> L
+    A-->B-->C-->D-->E-->F-->G-->H-->I-->J-->K-->L
 
     style A fill:#D3D1C7,stroke:#5F5E5A,color:#2C2C2A
     style B fill:#CECBF6,stroke:#534AB7,color:#26215C
@@ -432,31 +340,16 @@ nn.Linear(512, 10)          nn.Linear(512, 10)
 
 ```mermaid
 flowchart TD
-    A["Random Initialization
-    W ← random FP32  |  G ← copy of W  |  λ ← zeros"]
+    A["Init — W←random, G←W, λ←0"]
+    B["W-step — CE + ρ‖W−G+λ‖² → Adam"]
+    C["G-step — α=mean|V|, G=α·sign(V)"]
+    D["λ-step — λ = λ + W − G"]
+    E{"Converged?"}
+    F["Done — binary · 1.15 MB · 75.75%"]
 
-    B["W-step
-    loss = CrossEntropy + ρ/2 × ‖W − G + λ‖²
-    Backpropagate via Adam"]
-
-    C["G-step — Binary Projection
-    V = W + λ
-    α = mean(|V|)
-    G = α × sign(V)
-    No zeros — every weight is exactly ±α"]
-
-    D["λ-step
-    λ = λ + (W − G)"]
-
-    E{"Converged?
-    ‖W − G‖ below threshold"}
-
-    F["Final binary model
-    ≈ 1.15 MB — Accuracy: 75.75%"]
-
-    A --> B --> C --> D --> E
-    E -- No --> B
-    E -- Yes --> F
+    A-->B-->C-->D-->E
+    E--No-->B
+    E--Yes-->F
 
     style A fill:#D3D1C7,stroke:#5F5E5A,color:#2C2C2A
     style B fill:#B5D4F4,stroke:#185FA5,color:#042C53
@@ -491,32 +384,17 @@ The pretrained $W$ already encodes strong feature representations. ADMM only nud
 
 ```mermaid
 flowchart TD
-    A["FP32 Pretrained Weights
-    cifar10_cnn_fp32.pth — 81.74% accuracy"]
-
-    B["Load into CIFAR_CNN
-    5-layer architecture with Dropout
-    G = W  |  λ = zeros"]
-
-    C["W-step
-    Fine-tune with ADMM penalty
-    loss = CE + ρ/2 ‖W − G + λ‖²"]
-
-    D["G-step — Binary Projection
-    V = W + λ  |  α = mean(|V|)
-    G = α × sign(V)"]
-
-    E["λ-step
-    λ = λ + (W − G)"]
-
+    A["FP32 Pretrained — 81.74%"]
+    B["Load CIFAR_CNN — G=W, λ=0"]
+    C["W-step — CE + ρ‖W−G+λ‖²"]
+    D["G-step — G = α·sign(W+λ)"]
+    E["λ-step — λ = λ + W − G"]
     F{"Converged?"}
+    G["Done — binary · 1.15 MB · 80.54%"]
 
-    G["Final binary model
-    ≈ 1.15 MB — Accuracy: 80.54%"]
-
-    A --> B --> C --> D --> E --> F
-    F -- No --> C
-    F -- Yes --> G
+    A-->B-->C-->D-->E-->F
+    F--No-->C
+    F--Yes-->G
 
     style A fill:#D3D1C7,stroke:#5F5E5A,color:#2C2C2A
     style B fill:#D3D1C7,stroke:#5F5E5A,color:#2C2C2A
@@ -583,49 +461,19 @@ A2 = softmax(Z2)     % [10  × batch] — output probabilities
 
 ```mermaid
 flowchart TD
-    A["Input X
-    784 × batch_size column vectors
-    pixel values normalized to 0–1"]
+    A["Input X — 784×batch"]
+    B["Hidden — W1ᵀX+b1 → Sigmoid → 128"]
+    C["Output — W2ᵀA1+b2 → Softmax → 10"]
+    D["Cross-Entropy Loss"]
+    E["Backprop + SGD — update W1, W2"]
 
-    B["W1ᵀ × X + b1
-    W1: [784×128] → W1ᵀ: [128×784]
-    Z1 shape: [128 × batch_size]
-    Each hidden neuron computes a weighted sum of all 784 pixels"]
-
-    C["Sigmoid activation
-    A1 = 1 / (1 + exp(−Z1))
-    Shape: [128 × batch_size]
-    Squashes every value to (0, 1)"]
-
-    D["W2ᵀ × A1 + b2
-    W2: [128×10] → W2ᵀ: [10×128]
-    Z2 shape: [10 × batch_size]"]
-
-    E["Softmax output
-    Subtract max for numerical stability
-    A2 = exp(Z2) / sum(exp(Z2), column-wise)
-    Shape: [10 × batch_size]
-    Each column sums to 1 — a probability distribution"]
-
-    F["Cross-entropy loss
-    L = −mean(sum(Y_onehot .* log(A2), 1))
-    One scalar loss per batch"]
-
-    G["Backprop + SGD weight update
-    dZ2 = A2 − Y_onehot   [10 × batch]
-    dW2 = A1 × dZ2ᵀ       [128 × 10]
-    dW1 = X  × dZ1ᵀ       [784 × 128]
-    W = W − (lr / batch_size) × dW"]
-
-    A --> B --> C --> D --> E --> F --> G --> A
+    A-->B-->C-->D-->E-->A
 
     style A fill:#D3D1C7,stroke:#5F5E5A,color:#2C2C2A
     style B fill:#F5C4B3,stroke:#993C1D,color:#4A1B0C
-    style C fill:#F5C4B3,stroke:#993C1D,color:#4A1B0C
-    style D fill:#FAC775,stroke:#854F0B,color:#412402
-    style E fill:#FAC775,stroke:#854F0B,color:#412402
-    style F fill:#9FE1CB,stroke:#0F6E56,color:#04342C
-    style G fill:#B5D4F4,stroke:#185FA5,color:#042C53
+    style C fill:#FAC775,stroke:#854F0B,color:#412402
+    style D fill:#9FE1CB,stroke:#0F6E56,color:#04342C
+    style E fill:#B5D4F4,stroke:#185FA5,color:#042C53
 ```
 
 **He initialization:** Weights drawn from $\mathcal{N}(0,\, \sqrt{2/n_{\text{in}}})$. For layer 1: $n_{\text{in}} = 784$ → `std ≈ 0.0505`. This scales weights so that the variance of each layer's output matches the variance of its input, preventing gradient explosion/vanishing at initialization. Code: `W1 = randn(784, 128) * sqrt(2.0 / 784)`.
@@ -651,35 +499,13 @@ dW1 = X * dZ1'             → [784 × batch] × [batch × 128] = [784 × 128] �
 
 ```mermaid
 flowchart TD
-    A["Real weights W1_real, W2_real
-    Maintained in FP32 throughout — never quantized here
-    These are the accumulation variables"]
+    A["W_real — FP32 accumulator"]
+    B["Quantize fwd — W_q = round(W/s)×s, s=max/32767"]
+    C["Forward — W_q·X → sigmoid → softmax → CE loss"]
+    D["STE Backward — ∂round≈1, compute dW normally"]
+    E["Update W_real — W_real -= lr·dW"]
 
-    B["Quantize weights — forward pass only
-    scale_W1 = max(|W1_real|) / 32767
-    W1_q = round(W1_real / scale_W1) × scale_W1
-    Symmetric linear quantization — maps to 65,535 discrete levels"]
-
-    C["Forward pass using W1_q, W2_q
-    Z1 = W1_qᵀ × X + b1   →  [128 × batch]
-    A1 = sigmoid(Z1)
-    Z2 = W2_qᵀ × A1 + b2  →  [10 × batch]
-    A2 = softmax(Z2)
-    Loss = cross-entropy"]
-
-    D["Backward pass — STE
-    round() has zero gradient everywhere
-    STE: treat gradient of round() as identity
-    dW2 = A1 × dZ2ᵀ   (as if no quantization)
-    dW1 = X  × dZ1ᵀ"]
-
-    E["Update REAL weights with STE gradients
-    W2_real = W2_real − (lr/batch) × dW2
-    W1_real = W1_real − (lr/batch) × dW1
-    Quantized weights are never updated directly
-    Real weights accumulate small gradient steps"]
-
-    A --> B --> C --> D --> E --> A
+    A-->B-->C-->D-->E-->A
 
     style A fill:#D3D1C7,stroke:#5F5E5A,color:#2C2C2A
     style B fill:#CECBF6,stroke:#534AB7,color:#26215C
@@ -702,31 +528,13 @@ Structurally identical to 6B with `int8_max = 127.0`. The quantization is 256× 
 
 ```mermaid
 flowchart TD
-    A["Real weights W1_real, W2_real — FP32"]
+    A["W_real — FP32 accumulator"]
+    B["Quantize fwd — W_q = round(W/s)×s, s=max/127"]
+    C["Forward — W_q·X → sigmoid → softmax → CE loss"]
+    D["STE Backward — ∂round≈1, compute dW normally"]
+    E["Update W_real — W_real -= lr·dW"]
 
-    B["Quantize to INT8
-    scale_W1 = max(|W1_real|) / 127
-    W1_q = round(W1_real / scale_W1) × scale_W1
-    255 discrete levels: −127 to +127"]
-
-    C["Forward with W1_q, W2_q
-    Z1 = W1_qᵀ × X + b1  →  [128 × batch]
-    A1 = sigmoid(Z1)
-    Z2 = W2_qᵀ × A1 + b2  →  [10 × batch]
-    A2 = softmax(Z2)
-    Loss = cross-entropy"]
-
-    D["STE Backward
-    Gradient flows straight through round()
-    dW2 = A1 × dZ2ᵀ  →  [128 × 10]
-    dW1 = X  × dZ1ᵀ  →  [784 × 128]"]
-
-    E["Update real weights
-    W_real = W_real − (lr / batch) × dW
-    Quantization error compensated implicitly
-    via accumulated gradient steps"]
-
-    A --> B --> C --> D --> E --> A
+    A-->B-->C-->D-->E-->A
 
     style A fill:#D3D1C7,stroke:#5F5E5A,color:#2C2C2A
     style B fill:#CECBF6,stroke:#534AB7,color:#26215C
@@ -743,33 +551,13 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    A["Real weights W1_real, W2_real — FP32
-    Clipped to range [−1, +1] after every update"]
+    A["W_real — FP32, clipped to −1…+1"]
+    B["Binarize fwd — W_bin = sign(W_real)"]
+    C["Forward — W_bin·X → sigmoid → softmax → CE loss"]
+    D["STE Backward — ∂sign≈1, compute dW normally"]
+    E["Update + clip — W_real = clip(W_real−lr·dW, −1,+1)"]
 
-    B["Binarize — forward pass only
-    W1_bin = sign(W1_real)
-    Ties broken: sign(0) → +1
-    Every weight is exactly −1 or +1 — no zeros"]
-
-    C["Forward with binary weights
-    Z1 = W1_binᵀ × X + b1  →  [128 × batch]
-    A1 = sigmoid(Z1)
-    Z2 = W2_binᵀ × A1 + b2  →  [10  × batch]
-    A2 = softmax(Z2)
-    Loss = cross-entropy"]
-
-    D["STE Backward
-    Gradient flows through sign() unchanged
-    dW2 = A1 × dZ2ᵀ   [128 × 10]
-    dW1 = X  × dZ1ᵀ   [784 × 128]"]
-
-    E["Update real weights + clip
-    W_real = W_real − (lr / batch) × dW
-    W_real = clip(W_real, −1, +1)
-    Clipping keeps latent weights near the binary threshold
-    so small gradients can still flip binary assignments"]
-
-    A --> B --> C --> D --> E --> A
+    A-->B-->C-->D-->E-->A
 
     style A fill:#D3D1C7,stroke:#5F5E5A,color:#2C2C2A
     style B fill:#CECBF6,stroke:#534AB7,color:#26215C
@@ -833,68 +621,27 @@ N  = 1            — quantization level: {0, ±α, ±2α} (five levels total)
 
 ```mermaid
 flowchart TD
-    A["Initialize
-    W1[784×128], W2[128×10] — He init
-    G1=W1, G2=W2 — quantized copies
-    λ1=zeros[784×128], λ2=zeros[128×10]
-    ρ=0.5, N=1, lr=0.1, lr_decay=0.995"]
+    A["Init — W He-init, G=W, λ=0, ρ=0.5"]
+    B["Forward — sigmoid → softmax → ∇f"]
+    C["W-step — dW += ρ(W−G+λ), W -= lr·dW"]
+    D["G-step — V=W+λ, 5× α=VᵀQ/QᵀQ, G=αQ"]
+    E["λ-step — λ = λ + W − G"]
+    F["lr ×= 0.995 — eval on G1,G2"]
+    G{"epoch < 30?"}
+    H["Done — 88.82% · 21.56s CPU"]
 
-    B["Mini-batch selection
-    Shuffle 10,000 training images
-    Load X[784×100], y[100×1]"]
-
-    C["Forward pass
-    Z1 = W1ᵀ × X + b1  →  [128 × 100]
-    A1 = sigmoid(Z1)
-    Z2 = W2ᵀ × A1 + b2  →  [10 × 100]
-    A2 = softmax(Z2)
-    Compute ∇f(W1), ∇f(W2)"]
-
-    D["W-step — Proximal gradient update
-    dW1 += ρ × (W1 − G1 + λ1)
-    dW2 += ρ × (W2 − G2 + λ2)
-    W1 = W1 − (lr/batch) × dW1
-    W2 = W2 − (lr/batch) × dW2
-    b1, b2 updated with standard gradients"]
-
-    E["G-step — iterative_quantization(V, N=1)
-    V1 = W1 + λ1  |  V2 = W2 + λ2
-    Initialize: α = max(|V|)/2, q = round(V/α), clip to ±2
-    Iterate 5×:
-      α = (Vᵀq)/(qᵀq), clip α ≥ 1e−8
-      q = round(V/α), clip to ±2ᴺ
-    G1 = α1 × Q1  |  G2 = α2 × Q2"]
-
-    F["λ-step — Dual update
-    λ1 = λ1 + (W1 − G1)
-    λ2 = λ2 + (W2 − G2)
-    Residual gap accumulated — builds penalty pressure"]
-
-    G["End of epoch
-    lr = lr × 0.995
-    Evaluate accuracy using G1, G2 (quantized weights)
-    Log: loss and test accuracy"]
-
-    H{"epoch < 30?"}
-
-    I["Final quantized model
-    Weights: G1[784×128], G2[128×10]
-    Values in {0, ±α₁, ±2α₁} and {0, ±α₂, ±2α₂}
-    Accuracy: 88.82% — Time: 21.56s CPU"]
-
-    A --> B --> C --> D --> E --> F --> G --> H
-    H -- Yes --> B
-    H -- No --> I
+    A-->B-->C-->D-->E-->F-->G
+    G--Yes-->B
+    G--No-->H
 
     style A fill:#D3D1C7,stroke:#5F5E5A,color:#2C2C2A
-    style B fill:#D3D1C7,stroke:#5F5E5A,color:#2C2C2A
-    style C fill:#F5C4B3,stroke:#993C1D,color:#4A1B0C
-    style D fill:#B5D4F4,stroke:#185FA5,color:#042C53
-    style E fill:#5DCAA5,stroke:#0F6E56,color:#04342C
-    style F fill:#9FE1CB,stroke:#0F6E56,color:#04342C
-    style G fill:#D3D1C7,stroke:#5F5E5A,color:#2C2C2A
-    style H fill:#FAC775,stroke:#854F0B,color:#412402
-    style I fill:#C0DD97,stroke:#3B6D11,color:#173404
+    style B fill:#F5C4B3,stroke:#993C1D,color:#4A1B0C
+    style C fill:#B5D4F4,stroke:#185FA5,color:#042C53
+    style D fill:#5DCAA5,stroke:#0F6E56,color:#04342C
+    style E fill:#9FE1CB,stroke:#0F6E56,color:#04342C
+    style F fill:#D3D1C7,stroke:#5F5E5A,color:#2C2C2A
+    style G fill:#FAC775,stroke:#854F0B,color:#412402
+    style H fill:#C0DD97,stroke:#3B6D11,color:#173404
 ```
 
 ---
@@ -986,50 +733,19 @@ fullyConnectedLayer(10)  → softmaxLayer → classificationLayer
 
 ```mermaid
 flowchart TD
-    A["Input
-    32 × 32 × 3 — RGB
-    permute + reshape from CIFAR .mat files
-    Normalized to [0, 1]"]
+    A["Input — 32×32×3"]
+    B["Conv 32ch + BN + ReLU · →32×32×32"]
+    C["MaxPool → 16×16×32"]
+    D["Conv 64ch + BN + ReLU · →16×16×64"]
+    E["MaxPool → 8×8×64"]
+    F["Conv 128ch + BN + ReLU · →8×8×128"]
+    G["MaxPool → 4×4×128"]
+    H["Flatten → 2,048"]
+    I["FC1 — 2048→256 · ReLU"]
+    J["FC2 — 256→10 · Softmax"]
+    K["Output — FP32: 79.30% / INT8: ~79%"]
 
-    B["Conv2d 3×3, 32 filters, same padding
-    BatchNormalization + ReLU
-    Output: 32 × 32 × 32
-    Weights: 32×3×3×3 = 864 + 32 biases"]
-
-    C["MaxPool 2×2, stride=2
-    Output: 16 × 16 × 32"]
-
-    D["Conv2d 3×3, 64 filters, same padding
-    BatchNormalization + ReLU
-    Output: 16 × 16 × 64
-    Weights: 64×32×3×3 = 18,432 + 64 biases"]
-
-    E["MaxPool 2×2, stride=2
-    Output: 8 × 8 × 64"]
-
-    F["Conv2d 3×3, 128 filters, same padding
-    BatchNormalization + ReLU
-    Output: 8 × 8 × 128
-    Weights: 128×64×3×3 = 73,728 + 128 biases"]
-
-    G["MaxPool 2×2, stride=2
-    Output: 4 × 4 × 128"]
-
-    H["Flatten
-    4 × 4 × 128 = 2,048 values"]
-
-    I["FC — 2,048 → 256
-    ReLU
-    Weights: 2,048 × 256 = 524,288"]
-
-    J["FC — 256 → 10
-    Softmax → ClassificationLayer"]
-
-    K["Output — 10 class scores
-    FP32 Accuracy: 79.30%
-    INT8 PTQ Accuracy: ~79%"]
-
-    A --> B --> C --> D --> E --> F --> G --> H --> I --> J --> K
+    A-->B-->C-->D-->E-->F-->G-->H-->I-->J-->K
 
     style A fill:#D3D1C7,stroke:#5F5E5A,color:#2C2C2A
     style B fill:#CECBF6,stroke:#534AB7,color:#26215C
@@ -1089,47 +805,17 @@ XTrain = permute(reshape(XTrain_All, 32, 32, 3, []), [2 1 3 4]) / 255.0
 
 ```mermaid
 flowchart TD
-    A["Train FP32 model
-    SGDM, lr=0.01
-    Piecewise decay: ÷10 at epoch 15 (0.01 → 0.001 → 0.0001)
-    MaxEpochs=50, MiniBatchSize=128
-    Final accuracy: 79.30%"]
+    A["Train FP32 · SGDM · 50 ep · 79.30%"]
+    B["Extract layerGraph — loop layers"]
+    C{"Has Weights?"}
+    D["INT8 — W_q = round(W/s)×s, s=max/127"]
+    E["Replace layer in graph"]
+    F["assembleNetwork — no retraining"]
+    G["Eval — ~79% accuracy · 0.62 MB"]
 
-    B["Extract trained layerGraph
-    lgraph_Q = layerGraph(net_FP)
-    layers = lgraph_Q.Layers
-    Begin looping over all layers"]
-
-    C{"Does layer have Weights property?
-    (Conv or FC layer — skip BN, ReLU, Pool)"}
-
-    D["Symmetric INT8 quantization — per layer
-    max_val = max(|W(:)|)
-    scale = max_val / 127
-    W_q = round(W / scale) × scale
-    Maps weights to 255 discrete levels: −127 to +127
-    No bias quantization — biases stay FP32"]
-
-    E["Replace layer in graph
-    layers(i).Weights = W_quantized
-    lgraph_Q = replaceLayer(lgraph_Q, layers(i).Name, layers(i))
-    Repeat for next layer"]
-
-    F["Reassemble network
-    net_Q = assembleNetwork(lgraph_Q)
-    No retraining — PTQ is instant (seconds)
-    Weights: int8 | BN params: FP32 | Biases: FP32"]
-
-    G["Evaluate quantized model
-    YPred_Q = classify(net_Q, XTest)
-    acc_Q = mean(YPred_Q == YTest) × 100
-    INT8 Accuracy: ~79%
-    Memory: ~0.62 MB vs ~2.48 MB FP32"]
-
-    A --> B --> C
-    C -- Yes --> D --> E --> C
-    C -- No: skip layer --> C
-    C -- All layers done --> F --> G
+    A-->B-->C
+    C--Yes-->D-->E-->C
+    C--No-->F-->G
 
     style A fill:#D3D1C7,stroke:#5F5E5A,color:#2C2C2A
     style B fill:#D3D1C7,stroke:#5F5E5A,color:#2C2C2A
@@ -1179,44 +865,13 @@ The piecewise schedule decays lr: epoch 1→15 uses `0.01`, epoch 16→30 uses `
 
 ```mermaid
 flowchart TD
-    A["MATLAB ADMM Training
-    Produces ternary weights:
-    G1[784×128], G2[128×10] — int8 Q values
-    α1, α2 — float32 scaling factors
-    Accuracy: 98.92%  |  Size: 422 KB"]
+    A["ADMM training — ternary G1,G2 · 422 KB"]
+    B["classify_mnist_int8.m — int32 accumulators"]
+    C["MATLAB Coder — ARM Cortex-A · C++ target"]
+    D["codegen → arm-g++ · standalone binary"]
+    E["Raspberry Pi — ±1 weights: adds only · 138 FP muls"]
 
-    B["classify_mnist_int8.m
-    Custom integer-only forward pass
-    Layer 1: acc[j] = Σᵢ Q1[i,j] × x[i]  → int32 accumulator
-    Then: output[j] = α1 × acc[j]         → single FP32 multiply per neuron
-    Layer 2: same pattern with Q2, α2
-    No FP32 in inner loop — only integer additions/subtractions
-    Output: predicted class 0–9"]
-
-    C["MATLAB Coder configuration
-    cfg = coder.config('exe')
-    cfg.TargetLang = 'C++'
-    cfg.HardwareImplementation → ARM Cortex-A (Pi CPU)
-    cfg.GenerateReport = true
-    cfg.InlineThreshold = Inf"]
-
-    D["codegen command
-    codegen classify_mnist_int8 -config cfg -args input_spec
-    Transpiles MATLAB → standalone C++ source
-    Compiles: arm-linux-gnueabihf-g++ -O2 -mfpu=neon
-    Output: classify_mnist_int8 executable — no MATLAB runtime needed"]
-
-    E["Raspberry Pi execution
-    ./classify_mnist_int8 image.bin
-    Weights Q1, Q2 baked into binary as int8 arrays
-    Inner loop: branch on Q[i,j] ∈ {−1, 0, +1}
-      −1: acc -= x[i]   (integer subtract)
-       0: skip           (no op)
-      +1: acc += x[i]   (integer add)
-    Scale: output = α × acc  (one FP32 multiply per neuron)
-    Total FP32 muls per image: 128 + 10 = 138  vs  421,408 without quantization"]
-
-    A --> B --> C --> D --> E
+    A-->B-->C-->D-->E
 
     style A fill:#D3D1C7,stroke:#5F5E5A,color:#2C2C2A
     style B fill:#CECBF6,stroke:#534AB7,color:#26215C
