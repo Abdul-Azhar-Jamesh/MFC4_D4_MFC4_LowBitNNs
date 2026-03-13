@@ -383,7 +383,8 @@ The convolutional layers learn spatial features directly from the image pixels (
 ### Step-by-Step Data Flow
 
 ## Architecture — SimpleCNN (MNIST)
-```
+
+```mermaid
 flowchart TD
     A[" Input
     1 channel × 28 × 28 — grayscale"]
