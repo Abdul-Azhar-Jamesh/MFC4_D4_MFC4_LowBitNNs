@@ -95,7 +95,7 @@ This is **NP-hard** if solved directly. Thus, we enter **ADMM**.
 
 There are two main approaches to quantizing a neural network:
 
-<img src="assets/qat_ptq_diagram.png" width="200" alt="QAT vs PTQ Diagram" />
+<img src="assets/qat_ptq_diagram.png" width="500" alt="QAT vs PTQ Diagram" />
 
 ### QAT vs PTQ Comparison
 
@@ -124,8 +124,8 @@ When you quantize a network, you use a `round()` function to turn decimals into 
 - **(b) Backward Pass:** STE completely ignores the rounding step and passes the gradient **straight through** as if it were a normal continuous line.
 
 where :
-w → the original continuous weight
-ŵ → the rounded/quantized version of it
+- w → the original continuous weight
+- ŵ → the rounded/quantized version of it
 
 **Key Insight:** STE uses the rounded value $\hat{w}$ to **predict**, but the original smooth value $w$ to **learn**.
 
