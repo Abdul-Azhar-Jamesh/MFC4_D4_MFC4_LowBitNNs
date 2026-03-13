@@ -375,7 +375,7 @@ $$\lambda^{k+1} := \lambda^k + W^{k+1} - G^{k+1}$$
 
 ## 10. Case Study: CNN Architecture on MNIST
 
-> **For the complete architecture breakdown of all the baseline (FP) models and the quantized versions of it on the datasets MNIST and CIFAR-10 , step-by-step layer explanations, and parameter tables for every model — look into the [Architecture Reference →](architecture.md)**, while the simple architecture of the MNIST digits is shown here for a quick overview. (Skip it, if you've gone through the architecture file.)
+> **For the complete architecture breakdown of all the baseline (FP) models and the quantized versions of it on the datasets MNIST and CIFAR-10 , step-by-step layer explanations, and parameter tables for every model — look into the [Architecture Reference →](architecture.md)**, while the simple architecture of the MNIST digits is shown here for a quick overview. (Skip it, if you've gone through the architecture file)
 ### Overview
 
 The model is a **4-layer CNN — 2 Convolutional layers + 2 Fully Connected layers**.
