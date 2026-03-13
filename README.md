@@ -383,36 +383,36 @@ The convolutional layers learn spatial features directly from the image pixels (
 ### Step-by-Step Data Flow
 
 ## Architecture — SimpleCNN (MNIST)
-
+```
 flowchart TD
     A[" Input
     1 channel × 28 × 28 — grayscale"]
-
+ 
     B["Conv Layer 1 + ReLU
     32 filters, 3×3 — 320 params
     Output: 32 × 28 × 28"]
-
+ 
     C["MaxPool 1 — 2×2
     Output: 32 × 14 × 14"]
-
+ 
     D["Conv Layer 2 + ReLU
     64 filters, 3×3 — 18,496 params
     Output: 64 × 14 × 14"]
-
+ 
     E["MaxPool 2 — 2×2
     Output: 64 × 7 × 7"]
-
+ 
     F["Flatten
     64 × 7 × 7 = 3,136 values"]
-
+ 
     G["FC Layer 1 + ReLU
     401,536 params — 3,136 → 128"]
-
+ 
     H[" Output — FC Layer 2
     1,290 params — 128 → 10 class scores"]
-
+ 
     A --> B --> C --> D --> E --> F --> G --> H
-
+ 
     style A fill:#D3D1C7,stroke:#5F5E5A,color:#2C2C2A
     style B fill:#CECBF6,stroke:#534AB7,color:#26215C
     style C fill:#9FE1CB,stroke:#0F6E56,color:#04342C
@@ -421,6 +421,9 @@ flowchart TD
     style F fill:#D3D1C7,stroke:#5F5E5A,color:#2C2C2A
     style G fill:#F5C4B3,stroke:#993C1D,color:#4A1B0C
     style H fill:#C0DD97,stroke:#3B6D11,color:#173404
+```
+ 
+---
 
 **Step 1 — Input**
 
