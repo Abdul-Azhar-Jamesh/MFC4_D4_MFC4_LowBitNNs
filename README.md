@@ -95,7 +95,7 @@ This is **NP-hard** if solved directly. Thus, we enter **ADMM**.
 
 There are two main approaches to quantizing a neural network:
 
-<img src="assets/qat_ptq_diagram.png" width="500" alt="QAT vs PTQ Diagram" />
+<center> <img src="assets/qat_ptq_diagram.png" width="500" alt="QAT vs PTQ Diagram" /> </center>
 
 ### QAT vs PTQ Comparison
 
