@@ -379,6 +379,30 @@ The convolutional layers learn spatial features directly from the image pixels (
 
 ### Step-by-Step Data Flow
 
+## Architecture — SimpleCNN (MNIST)
+```mermaid
+flowchart TD
+    A["Input image\n1 channel × 28 × 28 pixels"]
+    B["Conv Layer 1 + ReLU\n32 filters, 3×3 — 320 params → 32 × 28 × 28"]
+    C["MaxPool 1\n2 × 2 window — no params → 32 × 14 × 14"]
+    D["Conv Layer 2 + ReLU\n64 filters, 3×3 — 18,496 params → 64 × 14 × 14"]
+    E["MaxPool 2\n2 × 2 window — no params → 64 × 7 × 7"]
+    F["Flatten\n64 × 7 × 7 = 3,136 values — 3D to 1D"]
+    G["FC Layer 1 + ReLU\n401,536 params — 3,136 → 128"]
+    H["Output — FC Layer 2\n1,290 params — 128 → 10 class scores"]
+
+    A --> B --> C --> D --> E --> F --> G --> H
+
+    style A fill:#d3d1c7,stroke:#5f5e5a,color:#2c2c2a
+    style B fill:#cccbf6,stroke:#534ab7,color:#26215c
+    style C fill:#9fe1cb,stroke:#0f6e56,color:#04342c
+    style D fill:#cccbf6,stroke:#534ab7,color:#26215c
+    style E fill:#9fe1cb,stroke:#0f6e56,color:#04342c
+    style F fill:#d3d1c7,stroke:#5f5e5a,color:#2c2c2a
+    style G fill:#f5c4b3,stroke:#993c1d,color:#4a1b0c
+    style H fill:#c0dd97,stroke:#3b6d11,color:#173404
+```
+
 **Step 1 — Input**
 
 A single grayscale handwritten digit image enters the network.
