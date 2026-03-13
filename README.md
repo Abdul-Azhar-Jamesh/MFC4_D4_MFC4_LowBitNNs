@@ -140,24 +140,29 @@ where :
 
 ADMM (Alternating Direction Method of Multipliers) converts one impossible problem into **three manageable subproblems**:
 
+### NEW:
+```mermaid
 flowchart LR
     W["W-step
     Train FP weights
     via gradient descent"]
-
+ 
     G["G-step
     Project W → ternary
     discrete constraint"]
-
+ 
     L["λ-step
     Penalize gap
     between W and G"]
-
+ 
     W --> G --> L --> W
-
+ 
     style W fill:#B5D4F4,stroke:#185FA5,color:#042C53
     style G fill:#9FE1CB,stroke:#0F6E56,color:#04342C
     style L fill:#FAC775,stroke:#854F0B,color:#412402
+```
+ 
+---
 
 ### Why a Scaling Factor?
 
