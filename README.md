@@ -67,7 +67,7 @@ The problem is reformulated as:
 
 $$\min_W f(W) \quad \text{subject to: } W \in \{-1, 0, +1\}$$
 
-This is **NP-hard** if solved directly. Thus, we enter **ADMM**.
+This is **NP-hard** if solved directly. Thus, we use **ADMM**.
 
 ---
 
@@ -375,7 +375,7 @@ $$\lambda^{k+1} := \lambda^k + W^{k+1} - G^{k+1}$$
 
 ## 10. Case Study: CNN Architecture on MNIST
 
-> **For the complete architecture breakdown of all the baseline (FP) models and the quantized versions of it on the datasets MNIST and CIFAR-10 , step-by-step layer explanations, and parameter tables for every model — look into the [Architecture Reference →](architecture.md)**, while the simple architecture of the MNIST digits is shown here for a quick overview. (Skip it, if you've gone through the architecture file)
+> **For the complete architecture breakdown of all the baseline (FP) models and the quantized versions of it on the datasets MNIST and CIFAR-10 , step-by-step layer explanations, and parameter tables for every model — look into the [Architecture Reference →](architecture.md)** , while the simple architecture of the MNIST digits is shown here for a quick overview. (Skip it, if you've gone through the architecture file)
 ### Overview
 
 The model is a **4-layer CNN — 2 Convolutional layers + 2 Fully Connected layers**.
@@ -626,6 +626,10 @@ In ADMM ternary quantization, each weight is stored as an `int8` value ($-1$, $0
 ---
 
 ## 12. Raspberry Pi Deployment
+
+## Pi deployment Demo Video to show the prediction in command prompt 
+
+[Watch the Demo Video](https://drive.google.com/file/d/14iPGiHrIfNUiqpPp4u9pAwDvBFzaNIW8/view?usp=sharing)
 
 Edge devices like the Raspberry Pi have **limited RAM, power, and compute**, making standard 1.68 MB FP32 models slow and inefficient to run.
 
