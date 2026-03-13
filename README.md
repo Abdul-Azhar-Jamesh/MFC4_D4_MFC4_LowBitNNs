@@ -140,22 +140,24 @@ where :
 
 ADMM (Alternating Direction Method of Multipliers) converts one impossible problem into **three manageable subproblems**:
 
-```
-+-----------------------------------------------------------+
-|                       ADMM Loop                           |
-|                                                           |
-|  +------------+    +------------+    +----------------+  |
-|  |  W-step    |    |  G-step    |    |   lambda-step  |  |
-|  |            |    |            |    |                |  |
-|  | Train FP   | -> | Project W  | -> | Penalize diff  |  |
-|  | weights    |    | to ternary |    | between W & G  |  |
-|  | (gradient) |    | (discrete) |    | (dual update)  |  |
-|  +------------+    +------------+    +----------------+  |
-|        ^                                      |           |
-|        +--------------------------------------+           |
-|                  Repeat until W = G                       |
-+-----------------------------------------------------------+
-```
+flowchart LR
+    W["W-step
+    Train FP weights
+    via gradient descent"]
+
+    G["G-step
+    Project W → ternary
+    discrete constraint"]
+
+    L["λ-step
+    Penalize gap
+    between W and G"]
+
+    W --> G --> L --> W
+
+    style W fill:#B5D4F4,stroke:#185FA5,color:#042C53
+    style G fill:#9FE1CB,stroke:#0F6E56,color:#04342C
+    style L fill:#FAC775,stroke:#854F0B,color:#412402
 
 ### Why a Scaling Factor?
 
@@ -368,6 +370,7 @@ $$\lambda^{k+1} := \lambda^k + W^{k+1} - G^{k+1}$$
 ---
 
 ## 10. Case Study: CNN Architecture on MNIST
+
 > **For the complete architecture breakdown of all the baseline (FP) models and the quantized versions of it on the datasets MNIST and CIFAR-10 , step-by-step layer explanations, and parameter tables for every model — look into the [Architecture Reference →](architecture.md)**
 ### Overview
 
@@ -380,28 +383,44 @@ The convolutional layers learn spatial features directly from the image pixels (
 ### Step-by-Step Data Flow
 
 ## Architecture — SimpleCNN (MNIST)
-```mermaid
+
 flowchart TD
-    A["Input image\n1 channel × 28 × 28 pixels"]
-    B["Conv Layer 1 + ReLU\n32 filters, 3×3 — 320 params → 32 × 28 × 28"]
-    C["MaxPool 1\n2 × 2 window — no params → 32 × 14 × 14"]
-    D["Conv Layer 2 + ReLU\n64 filters, 3×3 — 18,496 params → 64 × 14 × 14"]
-    E["MaxPool 2\n2 × 2 window — no params → 64 × 7 × 7"]
-    F["Flatten\n64 × 7 × 7 = 3,136 values — 3D to 1D"]
-    G["FC Layer 1 + ReLU\n401,536 params — 3,136 → 128"]
-    H["Output — FC Layer 2\n1,290 params — 128 → 10 class scores"]
+    A[" Input
+    1 channel × 28 × 28 — grayscale"]
+
+    B["Conv Layer 1 + ReLU
+    32 filters, 3×3 — 320 params
+    Output: 32 × 28 × 28"]
+
+    C["MaxPool 1 — 2×2
+    Output: 32 × 14 × 14"]
+
+    D["Conv Layer 2 + ReLU
+    64 filters, 3×3 — 18,496 params
+    Output: 64 × 14 × 14"]
+
+    E["MaxPool 2 — 2×2
+    Output: 64 × 7 × 7"]
+
+    F["Flatten
+    64 × 7 × 7 = 3,136 values"]
+
+    G["FC Layer 1 + ReLU
+    401,536 params — 3,136 → 128"]
+
+    H[" Output — FC Layer 2
+    1,290 params — 128 → 10 class scores"]
 
     A --> B --> C --> D --> E --> F --> G --> H
 
-    style A fill:#d3d1c7,stroke:#5f5e5a,color:#2c2c2a
-    style B fill:#cccbf6,stroke:#534ab7,color:#26215c
-    style C fill:#9fe1cb,stroke:#0f6e56,color:#04342c
-    style D fill:#cccbf6,stroke:#534ab7,color:#26215c
-    style E fill:#9fe1cb,stroke:#0f6e56,color:#04342c
-    style F fill:#d3d1c7,stroke:#5f5e5a,color:#2c2c2a
-    style G fill:#f5c4b3,stroke:#993c1d,color:#4a1b0c
-    style H fill:#c0dd97,stroke:#3b6d11,color:#173404
-```
+    style A fill:#D3D1C7,stroke:#5F5E5A,color:#2C2C2A
+    style B fill:#CECBF6,stroke:#534AB7,color:#26215C
+    style C fill:#9FE1CB,stroke:#0F6E56,color:#04342C
+    style D fill:#CECBF6,stroke:#534AB7,color:#26215C
+    style E fill:#9FE1CB,stroke:#0F6E56,color:#04342C
+    style F fill:#D3D1C7,stroke:#5F5E5A,color:#2C2C2A
+    style G fill:#F5C4B3,stroke:#993C1D,color:#4A1B0C
+    style H fill:#C0DD97,stroke:#3B6D11,color:#173404
 
 **Step 1 — Input**
 
