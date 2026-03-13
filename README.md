@@ -122,7 +122,7 @@ When you quantize a network, you use a `round()` function to turn decimals into 
 ### How STE Solves It
 
 <p align="center">
-  <img src="ste_diagram.png" width="500" alt="Forward and Backward Pass" />
+  <img src="assets/ste_diagram.png" width="500" alt="Forward and Backward Pass" />
 </p>
 
 - **(a) Forward Pass:** The model applies the hard rounding function to squish weights into low-bit integers — $w = 2.7$ becomes $\hat{w} = 3$.
@@ -162,7 +162,7 @@ ADMM (Alternating Direction Method of Multipliers) converts one impossible probl
 The projection step uses $W \approx \alpha \cdot Q$ where $Q \in \{-1, 0, +1\}$ and $\alpha$ is a **learned scaling factor**.
 
 <p align="center">
-  <img src="scaling_factor.png" width="500" alt="Scaling Factor Visualization" />
+  <img src="assets/scaling_factor.png" width="500" alt="Scaling Factor Visualization" />
 </p>
 
 Without the scaling factor (a), the constrained space is just a few fixed discrete points. With the scaling factor (b), it expands to **rays through the origin** — giving ADMM far more flexibility during optimization without losing the discrete structure.
