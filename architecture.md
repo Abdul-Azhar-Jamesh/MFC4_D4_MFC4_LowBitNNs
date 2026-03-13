@@ -29,7 +29,7 @@ Complete layer-by-layer breakdown and data flow for every model in this project.
 
 ```mermaid
 flowchart TD
-    A["🖼️ Input
+    A[" Input
     1 × 28 × 28 — grayscale"]
 
     B["Conv2d — 1 → 32 filters, 3×3, pad=1
@@ -226,7 +226,7 @@ Each weight stored as `int8` (1 byte) instead of `float32` (4 bytes), plus one `
 
 ```mermaid
 flowchart TD
-    A["🖼️ Input
+    A[" Input
     3 × 32 × 32 — RGB image"]
 
     B["Conv2d — 3 → 64 filters, 3×3, pad=1
