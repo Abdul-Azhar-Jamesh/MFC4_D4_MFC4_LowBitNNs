@@ -360,17 +360,6 @@ $$\lambda^{k+1} := \lambda^k + W^{k+1} - G^{k+1}$$
 | Test Images | 10,000 |
 | Class Labels | Airplane, Automobile, Bird, Cat, Deer, Dog, Frog, Horse, Ship, Truck |
 
-### CIFAR-100
-
-| Property | Value |
-|----------|-------|
-| Instances | 60,000 images |
-| Image Size | 32×32 pixels |
-| Channels | 3 (RGB) |
-| Classes | 100 |
-| Training Images | 50,000 |
-| Test Images | 10,000 |
-
 ---
 
 ## 10. Case Study: CNN Architecture on MNIST
@@ -731,14 +720,13 @@ D4_MFC4_LowBitNNs/
 ├── 00_base_papers/                # Base and reference research papers
 ├── 01_docs/                       # Project PPT and documentation
 ├── 02_PyTorch/
-│   └── FP32/                      # Floating Point PyTorch implementations
-├── admm_mnist.py                  # MNIST Ternary ADMM training script
-├── admm_cnn_mnist.ipynb           # Full MNIST notebook (FP32 + ADMM)
-├── admm_cnn.ipynb                 # CIFAR-10 ADMM training from scratch
-├── admm_cnn_pretrained.ipynb      # CIFAR-10 ADMM using pretrained FP32 weights
-├── pinv_MNIST.ipynb               # PINV-based ternary quantization on MNIST
-├── experiments/                   # Saved experiment logs and results
+│   └── FP32/                      # Standard full-precision PyTorch implementations
+|   └── Low_bit_ADMM/              # ADMM-based low-bit quantization experiments.
+├── 03_MATLAB/                     # MATLAB experiments for quantization
+├── 04_PINV/                       # Pseudoinverse based experiments
+├── 05_INT_8_pi_deployment         # quantized model deployment files Raspberry pi
 ├── requirements.txt               # Python dependencies
+└── architecture.md
 └── README.md                      # This file
 ```
 
