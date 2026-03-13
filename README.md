@@ -67,7 +67,7 @@ The problem is reformulated as:
 
 $$\min_W f(W) \quad \text{subject to: } W \in \{-1, 0, +1\}$$
 
-This is **NP-hard** if solved directly. We need smarter math — enter **ADMM**.
+This is **NP-hard** if solved directly. Thus, we enter **ADMM**.
 
 ---
 
@@ -95,7 +95,7 @@ This is **NP-hard** if solved directly. We need smarter math — enter **ADMM**.
 
 There are two main approaches to quantizing a neural network:
 
-![QAT vs PTQ Diagram](assets/qat_ptq_diagram.png)
+<img src="assets/qat_ptq_diagram.png" width="200" alt="QAT vs PTQ Diagram" />
 
 ### QAT vs PTQ Comparison
 
@@ -123,11 +123,9 @@ When you quantize a network, you use a `round()` function to turn decimals into 
 - **(a) Forward Pass:** The model applies the hard rounding function to squish weights into low-bit integers — $w = 2.7$ becomes $\hat{w} = 3$.
 - **(b) Backward Pass:** STE completely ignores the rounding step and passes the gradient **straight through** as if it were a normal continuous line.
 
-```python
-w     = 2.7        # original continuous weight
-w_hat = round(w)   # ŵ = 3  (used for prediction in forward pass)
-# During backprop: gradient flows as if w_hat = w  (STE trick, rounding is ignored)
-```
+where :
+w → the original continuous weight
+ŵ → the rounded/quantized version of it
 
 **Key Insight:** STE uses the rounded value $\hat{w}$ to **predict**, but the original smooth value $w$ to **learn**.
 
