@@ -96,7 +96,7 @@ This is **NP-hard** if solved directly. Thus, we enter **ADMM**.
 There are two main approaches to quantizing a neural network:
 
 <p align="center">
-  <img src="assets/qat_ptq_diagram.png" alt="QAT vs PTQ Diagram" />
+  <img src="assets/qat_ptq_diagram.png" width="500" alt="QAT vs PTQ Diagram" />
 </p>
 
 
@@ -121,7 +121,9 @@ When you quantize a network, you use a `round()` function to turn decimals into 
 
 ### How STE Solves It
 
-![STE Forward and Backward Pass](assets/ste_diagram.png)
+<p align="center">
+  <img src="ste_diagram.png" width="500" alt="Forward and Backward Pass" />
+</p>
 
 - **(a) Forward Pass:** The model applies the hard rounding function to squish weights into low-bit integers — $w = 2.7$ becomes $\hat{w} = 3$.
 - **(b) Backward Pass:** STE completely ignores the rounding step and passes the gradient **straight through** as if it were a normal continuous line.
@@ -160,7 +162,7 @@ ADMM (Alternating Direction Method of Multipliers) converts one impossible probl
 The projection step uses $W \approx \alpha \cdot Q$ where $Q \in \{-1, 0, +1\}$ and $\alpha$ is a **learned scaling factor**.
 
 <p align="center">
-  <img src="scaling_factor.png" alt="Scaling Factor Visualization" />
+  <img src="scaling_factor.png" width="500" alt="Scaling Factor Visualization" />
 </p>
 
 Without the scaling factor (a), the constrained space is just a few fixed discrete points. With the scaling factor (b), it expands to **rays through the origin** — giving ADMM far more flexibility during optimization without losing the discrete structure.
