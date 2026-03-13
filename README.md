@@ -140,7 +140,6 @@ where :
 
 ADMM (Alternating Direction Method of Multipliers) converts one impossible problem into **three manageable subproblems**:
 
-### NEW:
 ```mermaid
 flowchart LR
     W["W-step
