@@ -13,7 +13,7 @@ Complete layer-by-layer breakdown, data flow, and dimension analysis for every m
 | 3 | [FP32_cifar10.ipynb](#3-fp32-baseline--cifar-10-pytorch) | CIFAR-10 | PyTorch | CIFAR_CNN (5 layers) | FP32 |
 | 4 | [admm_cnn_cifar10.ipynb](#4-admm-binary--cifar-10-from-scratch-pytorch) | CIFAR-10 | PyTorch | CIFAR_CNN (5 layers) | Binary (1-bit) |
 | 5 | [admm_cnn_pretrained_cifar10.ipynb](#5-admm-binary--cifar-10-pretrained-pytorch) | CIFAR-10 | PyTorch | CIFAR_CNN (5 layers) | Binary (1-bit) |
-| 6 | [STE_quantization_experiments.mlx](#6-ste-experiments--mnist-matlab) | MNIST | MATLAB | 2-layer MLP | FP32 / INT16 / INT8 / Binary |
+| 6 | [STE_quantization_experiments.mlx](#6-ste-experiments--mnist-matlab) | MNIST | MATLAB | 2-layer MLP | FP32 / INT16 / INT8|
 | 7 | [ADMM_quantization.mlx](#7-admm-quantization--mnist-matlab) | MNIST | MATLAB | 2-layer MLP | Ternary (ADMM) |
 | 8 | [CIFAR_10_quantization.mlx](#8-cnn--cifar-10-matlab) | CIFAR-10 | MATLAB | 5-layer CNN | FP32 + INT8 PTQ |
 | 9 | [Raspberry Pi Deployment](#9-raspberry-pi-deployment-pipeline) | MNIST | MATLAB Coder → C++ | INT8 | Integer-only inference |
@@ -545,41 +545,14 @@ flowchart TD
 
 ---
 
-### Experiment 6D — Binary QAT (Straight-Through Estimator)
-
-**Bit width:** 1 bit &nbsp;|&nbsp; **Values:** $\{-1, +1\}$ only &nbsp;|&nbsp; **lr:** 0.01 (reduced — binary training is unstable at high lr) &nbsp;|&nbsp; **epochs:** 15
-
-```mermaid
-flowchart TD
-    A["W_real — FP32, clipped to −1…+1"]
-    B["Binarize fwd — W_bin = sign(W_real)"]
-    C["Forward — W_bin·X → sigmoid → softmax → CE loss"]
-    D["STE Backward — ∂sign≈1, compute dW normally"]
-    E["Update + clip — W_real = clip(W_real−lr·dW, −1,+1)"]
-
-    A-->B-->C-->D-->E-->A
-
-    style A fill:#D3D1C7,stroke:#5F5E5A,color:#2C2C2A
-    style B fill:#CECBF6,stroke:#534AB7,color:#26215C
-    style C fill:#F5C4B3,stroke:#993C1D,color:#4A1B0C
-    style D fill:#9FE1CB,stroke:#0F6E56,color:#04342C
-    style E fill:#B5D4F4,stroke:#185FA5,color:#042C53
-```
-
-**Why clip to $[-1, +1]$?** The real weights serve as a continuous proxy for binary weights. If a real weight drifts to, say, `+5`, it would need a gradient of magnitude `>5` to push it below 0 and flip its binary assignment — which may never happen. Clipping ensures every real weight stays within one gradient step of potentially flipping, keeping the model's effective capacity from collapsing.
-
-**Why lower lr (0.01 vs 0.1)?** Binary quantization noise is much larger than INT8 — every weight value is equally wrong in one direction. Large gradient steps cause binary assignments to flip chaotically each batch, preventing convergence. The lower learning rate dampens this oscillation.
-
----
 
 ### STE Experiment Summary
 
 | Experiment | Bits | Weight Values | Scale formula | Accuracy |
 |-----------|------|--------------|--------------|---------|
-| 6A — FP32 | 32 | continuous | — | ~98.6% |
-| 6B — INT16 QAT | 16 | 65,535 levels | `max/32767` | ~98.5% |
-| 6C — INT8 QAT | 8 | 255 levels | `max/127` | ~98.0% |
-| 6D — Binary QAT | 1 | $\{-1, +1\}$ | fixed | ~93–95% |
+| 6A — FP32 | 32 | continuous | — | ~92% |
+| 6B — INT16 QAT | 16 | 65,535 levels | `max/32767` | ~91% |
+| 6C — INT8 QAT | 8 | 255 levels | `max/127` | ~90.02% |
 
 ---
 
@@ -913,10 +886,9 @@ The Raspberry Pi (Models 3/4) has a hardware FPU, but floating-point multiply-ac
 | 3 | FP32_cifar10 | PyTorch | 5 (3C+2FC) | FP32 | 81.74% | ~4.59 MB |
 | 4 | admm_cnn_cifar10 | PyTorch | 5 (3C+2FC) | Binary | 75.75% | ~1.15 MB |
 | 5 | admm_cnn_pretrained | PyTorch | 5 (3C+2FC) | Binary | **80.54%** | ~1.15 MB |
-| 6A | STE_experiments (FP32) | MATLAB | 2FC | FP32 | ~98.6% | ~413 KB |
-| 6B | STE_experiments (INT16) | MATLAB | 2FC | INT16 QAT | ~98.5% | ~208 KB |
-| 6C | STE_experiments (INT8) | MATLAB | 2FC | INT8 QAT | ~98.0% | ~104 KB |
-| 6D | STE_experiments (Binary) | MATLAB | 2FC | Binary QAT | ~93–95% | ~13 KB |
+| 6A | STE_experiments (FP32) | MATLAB | 2FC | FP32 | ~92% | ~413 KB |
+| 6B | STE_experiments (INT16) | MATLAB | 2FC | INT16 QAT | ~91% | ~208 KB |
+| 6C | STE_experiments (INT8) | MATLAB | 2FC | INT8 QAT | ~90.2% | ~104 KB |
 | 7 | ADMM_quantization | MATLAB | 2FC | Ternary ADMM | 88.82% | ~103 KB |
 | 8 | CIFAR_10_quantization | MATLAB | 5 (3C+2FC) | FP32 + INT8 PTQ | 79.30% / ~79% | 2.48 / ~0.62 MB |
 | 9 | Pi deployment | MATLAB Coder → C++ | 2FC | INT8 ternary | 98.92% | 422 KB |
