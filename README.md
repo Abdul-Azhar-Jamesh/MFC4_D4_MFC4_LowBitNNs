@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="amrita.png" alt="Logo" width="400"/>
+</p>
+
 # Extremely Low-Bit Neural Networks: Squeeze the Last Bit Out with ADMM
 
 <div align="center">
