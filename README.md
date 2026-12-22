@@ -1,3 +1,17 @@
+# Extremely Low-Bit Neural Networks with ADMM
+
+Compresses neural network weights to binary/ternary (1-2 bit) using ADMM optimization, then deploys the model on a Raspberry Pi. Group project (4 members).
+
+## Results
+
+On MNIST: 98.92% accuracy vs 99.06% for the full-precision model (a 0.14% drop), with about 4x memory compression. Full result tables are in the documentation below.
+
+## Tech
+
+Python, PyTorch, MATLAB, Raspberry Pi
+
+---
+
 <p align="center">
   <img src="amrita.png" alt="Logo" width="400"/>
 </p>
